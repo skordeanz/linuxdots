@@ -3,6 +3,13 @@
 -- hyprmoncfg owns monitor configuration, so Omarchy's display panel settings stand down.
 omarchy_monitor_panel_settings = false
 
+-- Omarchy's scale keys would write monitors.lua, which this file overrides.
+-- hyprmoncfg saves the new scale to the profile in use instead.
+if type(o) == "table" and type(o.rebind) == "function" then
+  o.rebind("SUPER + SLASH", "Monitor scaling up", "hyprmoncfg scale up")
+  o.rebind("SUPER + ALT + SLASH", "Monitor scaling down", "hyprmoncfg scale down")
+end
+
 hl.monitor({
   output = "desc:Samsung Display Corp. ATNA40HQ01-0",
   mode = "2880x1800@120.00",
@@ -14,58 +21,11 @@ hl.monitor({
   sdr_max_luminance = 80,
 })
 
--- hyprmoncfg owns the global workspace plan. Omarchy's monitor-local
--- handlers must stand down alongside the rules below. Plain Hyprland is unchanged.
-if type(o) == "table" and type(o.workspaces) == "table" and type(o.workspaces.reconcile) == "function" and type(o.rebind) == "function" then
-  -- Omarchy's event callbacks call this through the module table, including on
-  -- startup, reload and hotplug. Disable its reassignment before those run.
-  o.workspaces.enabled = false
-  o.workspaces.reconcile = function() end
-
-  local function action(expression, fn)
-    o.bind_expressions[fn] = expression
-    return fn
-  end
-
-  function o.workspaces.focus(workspace)
-    return action("o.workspaces.focus(" .. string.format("%q", tostring(workspace)) .. ")", function()
-      hl.dispatch(hl.dsp.focus({ workspace = tostring(workspace) }))
-    end)
-  end
-
-  function o.workspaces.move_window(workspace, follow)
-    return action("o.workspaces.move_window(" .. workspace .. ", " .. tostring(follow ~= false) .. ")", function()
-      hl.dispatch(hl.dsp.window.move({ workspace = tostring(workspace), follow = follow ~= false }))
-    end)
-  end
-
-  function o.workspaces.move_to_monitor(direction)
-    return action("o.workspaces.move_to_monitor(" .. string.format("%q", direction) .. ")", function()
-      hl.dispatch(hl.dsp.workspace.move({ monitor = direction }))
-    end)
-  end
-
-  -- Replace Omarchy's monitor-local number bindings with global destinations.
-  for workspace = 1, 10 do
-    local key = "code:" .. tostring(workspace + 9)
-    o.rebind("SUPER + " .. key, "Switch to workspace " .. workspace, o.workspaces.focus(workspace))
-    o.rebind("SUPER + SHIFT + " .. key, "Move window to workspace " .. workspace, o.workspaces.move_window(workspace))
-    o.rebind("SUPER + SHIFT + ALT + " .. key, "Move window silently to workspace " .. workspace, o.workspaces.move_window(workspace, false))
-  end
-
-  o.rebind("SUPER + TAB", "Next workspace", o.workspaces.focus("e+1"))
-  o.rebind("SUPER + SHIFT + TAB", "Previous workspace", o.workspaces.focus("e-1"))
-  o.rebind("SUPER + CTRL + TAB", "Former workspace", o.workspaces.focus("previous"))
-  o.rebind("SUPER + mouse_down", "Scroll active workspace forward", o.workspaces.focus("e+1"))
-  o.rebind("SUPER + mouse_up", "Scroll active workspace backward", o.workspaces.focus("e-1"))
-
-  for key, direction in pairs({ LEFT = "l", RIGHT = "r", UP = "u", DOWN = "d" }) do
-    o.rebind("SUPER + SHIFT + ALT + " .. key, "Move workspace to " .. key:lower() .. " monitor", o.workspaces.move_to_monitor(direction))
-  end
-end
-
 -- Omarchy leaves GDK_SCALE to this file.
-if type(o) == "table" then hl.env("GDK_SCALE", "2") end
+if type(o) == "table" then
+  hl.env("GDK_SCALE", "2")
+  hl.exec_cmd("dbus-update-activation-environment --systemd GDK_SCALE=2")
+end
 
 -- Omarchy's Mirror Display toggle takes effect over the profile while it is on.
 do

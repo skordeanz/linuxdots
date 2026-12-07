@@ -15,10 +15,8 @@
 -- Add a new binding.
 -- o.bind("SUPER + SHIFT + R", "SSH", "alacritty -e ssh your-server")
 
--- Omarchy 4.5.0 opens the app grid from SUPER + ALT + SPACE. Restore the
--- classic scrolling app list inside the Omarchy menu instead.
-hl.unbind("SUPER + ALT + SPACE")
-o.bind("SUPER + ALT + SPACE", "Apps (list)", { menu = "apps" })
+-- Replace the app grid shortcut with the Omarchy Apps list.
+o.rebind("SUPER + ALT + SPACE", "Apps (list)", { menu = "apps" })
 
 -- Change an existing binding by unbinding it first, then binding the key again.
 hl.unbind("SUPER + SHIFT + D") -- docker
@@ -55,7 +53,7 @@ o.bind("SUPER + ALT + H", "Display: HDR", "hyprmoncfg apply hdr --confirm-timeou
 -- Dictation keys from before Alt + Space and Right Alt became the defaults.
 -- Remove these lines to give the keys back to applications.
 if o.dictation_installed and o.dictation_installed() then
-  o.bind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
+  o.rebind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
   o.bind_hold("F9", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
 end
 

@@ -2,6 +2,8 @@
 // thpm-menu-start
   "style.theme-hooks": {"icon":"󰏘","label":"Theme Hook Plugins","keywords":"thpm plugins integrations gui qml","action":"thpm ui open"},
 // thpm-menu-end
+// Make Apps open the installed-app list instead of the dock's grid.
+  "apps": {"icon":"󰀻","label":"Apps","aliases":["app","applications"],"provider":"apps","action":""},
 // Extend the Quickshell Omarchy menu with JSONC.
   //
   // IDs are object keys. The parent is inferred from the dotted id, so
@@ -33,8 +35,4 @@
   // Added by Hello Lock: opens its settings. Turn off in Settings > Lock screen.
   "appearance.lockscreen": {"icon":"","label":"Lock Screen","description":"Hello Lock settings","aliases":["lock screen","hello lock"],"when":"[[ -d ~/.config/omarchy/plugins/hello-lock ]]","action":"omarchy-shell lock settings"},
 
-  // Omarchy 4.5.0 makes the Apps row open the dock's full-screen app grid.
-  // Clearing the action turns it back into a scrolling submenu list. The other
-  // fields must be repeated because a partial override replaces them.
-  "apps": {"icon":"󰀻","label":"Apps","aliases":["app","applications"],"provider":"apps","action":""},
 }
